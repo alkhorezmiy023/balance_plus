@@ -107,7 +107,7 @@ export default async function handler(req, res) {
 
   let arizaId;
   try {
-    arizaId = saqlashAriza({
+    arizaId = await saqlashAriza({
       ism,
       telefon,
       xizmat: xizmat || "Ko‘rsatilmagan",
