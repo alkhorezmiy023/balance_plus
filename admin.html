@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Balans Plus — Admin panel</title>
+  <style>
+    :root {
+      --navy: #0F2744;
+      --navy-dark: #0A1A2F;
+      --green: #16A34A;
+      --green-dark: #15803D;
+      --green-soft: #ECFDF5;
+      --bg-muted: #F4F7FA;
+      --bg: #FFFFFF;
+      --text: #1E293B;
+      --text-muted: #475569;
+      --border: #E2E8F0;
+      --danger: #DC2626;
+      --danger-soft: #FEF2F2;
+      --radius: 12px;
+      --shadow-sm: 0 1px 3px rgba(15, 39, 68, 0.06);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      color: var(--text);
+      background: var(--bg-muted);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--navy-dark);
+      color: #FFFFFF;
+      padding: 24px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.15rem;
+      color: #FFFFFF;
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--green), #22C55E);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+
+    .side-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .side-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 9px;
+      color: rgba(255, 255, 255, 0.78);
+      text-decoration: none;
+      font-size: 0.95rem;
+      font-weight: 500;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .side-link:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #FFFFFF;
+    }
+
+    .side-link.active {
+      background: var(--navy);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .side-footer {
+      margin-top: auto;
+      font-size: 0.82rem;
+      color: rgba(255, 255, 255, 0.5);
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    /* Main */
+    .main {
+      padding: 28px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      min-width: 0;
+    }
+
+    .page-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .page-head h1 {
+      font-size: 1.55rem;
+      color: var(--navy);
+      letter-spacing: -0.02em;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .search-input {
+      flex: 1 1 240px;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .search-input:focus,
+    .filter-select:focus {
+      outline: none;
+      border-color: var(--green);
+    }
+
+    .filter-select {
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: #FFFFFF;
+      min-width: 170px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: 9px;
+      padding: 10px 18px;
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--green);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover {
+      background: var(--green-dark);
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #FECACA;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+    }
+
+    .btn-danger:hover {
+      background: #FEE2E2;
+    }
+
+    /* Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+    }
+
+    .stat-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      transition: border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .stat-card:hover {
+      border-color: #CBD5E1;
+      transform: translateY(-1px);
+    }
+
+    .stat-card.active {
+      border-color: var(--green);
+      background: var(--green-soft);
+    }
+
+    .stat-label {
+      display: block;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.1;
+    }
+
+    /* Table */
+    .table-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      padding: 13px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: #F8FAFC;
+      color: var(--navy);
+      font-weight: 700;
+      font-size: 0.83rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    tbody tr:hover {
+      background: #F8FAFC;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .note-cell {
+      max-width: 260px;
+      word-break: break-word;
+    }
+
+    .date-cell {
+      white-space: nowrap;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .status-select {
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      background: #FFFFFF;
+      color: var(--navy);
+      cursor: pointer;
+    }
+
+    .status-select[data-status="yangi"] {
+      border-color: #93C5FD;
+      background: #EFF6FF;
+      color: #1D4ED8;
+    }
+
+    .status-select[data-status="jarayonda"] {
+      border-color: #FCD34D;
+      background: #FFFBEB;
+      color: #B45309;
+    }
+
+    .status-select[data-status="mijoz"] {
+      border-color: #86EFAC;
+      background: #ECFDF5;
+      color: #15803D;
+    }
+
+    .status-select[data-status="rad"] {
+      border-color: #FCA5A5;
+      background: #FEF2F2;
+      color: #B91C1C;
+    }
+
+    .empty-state {
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .alert {
+      display: none;
+      padding: 12px 16px;
+      border-radius: 9px;
+      font-size: 0.92rem;
+    }
+
+    .alert.visible {
+      display: block;
+    }
+
+    .alert-error {
+      background: var(--danger-soft);
+      border: 1px solid #FECACA;
+      color: #991B1B;
+    }
+
+    @media (max-width: 980px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 760px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        padding: 16px 20px;
+        gap: 14px;
+      }
+
+      .side-nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+
+      .side-footer {
+        display: none;
+      }
+
+      .main {
+        padding: 20px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <a href="/" class="brand">
+        <span class="brand-mark">B+</span>
+        <span>Balans Plus</span>
+      </a>
+
+      <nav class="side-nav" aria-label="Admin menyu">
+        <a href="/admin" class="side-link active">Arizalar</a>
+        <a href="/" class="side-link">Asosiy sayt</a>
+      </nav>
+
+      <div class="side-footer">
+        Admin panel
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="page-head">
+        <h1>Arizalar boshqaruvi</h1>
+      </div>
+
+      <div class="toolbar">
+        <input
+          type="search"
+          id="qidiruvInput"
+          class="search-input"
+          placeholder="Ism, telefon, xizmat yoki izoh bo‘yicha qidirish..."
+          aria-label="Arizalarni qidirish"
+        />
+
+        <select id="holatFilter" class="filter-select" aria-label="Holat bo‘yicha filtrlash">
+          <option value="">Barcha holatlar</option>
+          <option value="yangi">Yangi</option>
+          <option value="jarayonda">Jarayonda</option>
+          <option value="mijoz">Mijoz</option>
+          <option value="rad">Rad</option>
+        </select>
+
+        <button type="button" id="csvBtn" class="btn btn-primary">
+          Excel'ga yuklash
+        </button>
+      </div>
+
+      <div class="stats-grid" id="statsGrid">
+        <button type="button" class="stat-card active" data-filter="">
+          <span class="stat-label">Barchasi</span>
+          <span class="stat-value" id="countBarchasi">0</span>
+        </button>
+        <button type="button" class="stat-card" data-filter="yangi">
+          <span class="stat-label">Yangi</span>
+          <span class="stat-value" id="countYangi">0</span>
+        </button>
+        <button type="button" class="stat-card" data-filter="jarayonda">
+          <span class="stat-label">Jarayonda</span>
+          <span class="stat-value" id="countJarayonda">0</span>
+        </button>
+        <button type="button" class="stat-card" data-filter="mijoz">
+          <span class="stat-label">Mijoz</span>
+          <span class="stat-value" id="countMijoz">0</span>
+        </button>
+        <button type="button" class="stat-card" data-filter="rad">
+          <span class="stat-label">Rad</span>
+          <span class="stat-value" id="countRad">0</span>
+        </button>
+      </div>
+
+      <div id="alertBox" class="alert alert-error" role="alert"></div>
+
+      <div class="table-card">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Ism</th>
+                <th>Telefon</th>
+                <th>Xizmat</th>
+                <th>Izoh</th>
+                <th>Yaratilgan</th>
+                <th>Holat</th>
+                <th>Amal</th>
+              </tr>
+            </thead>
+            <tbody id="arizalarBody">
+              <tr>
+                <td colspan="8" class="empty-state">Yuklanmoqda...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const qidiruvInput = document.getElementById("qidiruvInput");
+      const holatFilter = document.getElementById("holatFilter");
+      const csvBtn = document.getElementById("csvBtn");
+      const arizalarBody = document.getElementById("arizalarBody");
+      const alertBox = document.getElementById("alertBox");
+      const statCards = document.querySelectorAll(".stat-card");
+
+      const HOLATLAR = [
+        { value: "yangi", label: "Yangi" },
+        { value: "jarayonda", label: "Jarayonda" },
+        { value: "mijoz", label: "Mijoz" },
+        { value: "rad", label: "Rad" },
+      ];
+
+      let searchTimer = null;
+
+      function showError(msg) {
+        alertBox.textContent = msg;
+        alertBox.classList.add("visible");
+      }
+
+      function clearError() {
+        alertBox.textContent = "";
+        alertBox.classList.remove("visible");
+      }
+
+      function updateCounts(hisob) {
+        if (!hisob) return;
+        document.getElementById("countBarchasi").textContent = String(hisob.barchasi ?? 0);
+        document.getElementById("countYangi").textContent = String(hisob.yangi ?? 0);
+        document.getElementById("countJarayonda").textContent = String(hisob.jarayonda ?? 0);
+        document.getElementById("countMijoz").textContent = String(hisob.mijoz ?? 0);
+        document.getElementById("countRad").textContent = String(hisob.rad ?? 0);
+      }
+
+      function syncActiveStatCard() {
+        const current = holatFilter.value;
+        statCards.forEach(function (card) {
+          card.classList.toggle("active", card.getAttribute("data-filter") === current);
+        });
+      }
+
+      function createTextCell(text, className) {
+        const td = document.createElement("td");
+        if (className) td.className = className;
+        td.textContent = text;
+        return td;
+      }
+
+      function renderRows(arizalar) {
+        arizalarBody.textContent = "";
+
+        if (!arizalar || arizalar.length === 0) {
+          const tr = document.createElement("tr");
+          const td = document.createElement("td");
+          td.colSpan = 8;
+          td.className = "empty-state";
+          td.textContent = "Arizalar topilmadi.";
+          tr.appendChild(td);
+          arizalarBody.appendChild(tr);
+          return;
+        }
+
+        arizalar.forEach(function (ariza) {
+          const tr = document.createElement("tr");
+
+          tr.appendChild(createTextCell("#" + String(ariza.id)));
+          tr.appendChild(createTextCell(ariza.ism || ""));
+          tr.appendChild(createTextCell(ariza.telefon || ""));
+          tr.appendChild(createTextCell(ariza.xizmat || ""));
+          tr.appendChild(createTextCell(ariza.izoh || "—", "note-cell"));
+          tr.appendChild(createTextCell(ariza.yaratilgan || "", "date-cell"));
+
+          // Holat select
+          const statusTd = document.createElement("td");
+          const select = document.createElement("select");
+          select.className = "status-select";
+          select.setAttribute("aria-label", "Ariza holati");
+          select.setAttribute("data-status", ariza.holat || "yangi");
+
+          HOLATLAR.forEach(function (item) {
+            const opt = document.createElement("option");
+            opt.value = item.value;
+            opt.textContent = item.label;
+            select.appendChild(opt);
+          });
+          select.value = ariza.holat || "yangi";
+
+          select.addEventListener("change", async function () {
+            const prev = select.getAttribute("data-status") || "yangi";
+            const next = select.value;
+            clearError();
+            try {
+              const res = await fetch("/api/admin/holat", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ id: ariza.id, holat: next }),
+              });
+              const data = await res.json().catch(function () { return {}; });
+              if (!res.ok || !data.ok) {
+                throw new Error(data.error || "Holatni yangilab bo‘lmadi.");
+              }
+              select.setAttribute("data-status", next);
+              updateCounts(data.hisob);
+              if (holatFilter.value && holatFilter.value !== next) {
+                loadArizalar();
+              }
+            } catch (err) {
+              select.value = prev;
+              showError(err.message || "Xatolik yuz berdi.");
+            }
+          });
+
+          statusTd.appendChild(select);
+          tr.appendChild(statusTd);
+
+          // O'chirish button
+          const actionTd = document.createElement("td");
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn btn-danger";
+          delBtn.textContent = "O‘chirish";
+
+          delBtn.addEventListener("click", async function () {
+            const tasdiq = window.confirm(
+              "#" + ariza.id + " (" + (ariza.ism || "") + ") arizasini o‘chirishni tasdiqlaysizmi?"
+            );
+            if (!tasdiq) return;
+
+            clearError();
+            try {
+              const res = await fetch("/api/admin/ochirish", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ id: ariza.id }),
+              });
+              const data = await res.json().catch(function () { return {}; });
+              if (!res.ok || !data.ok) {
+                throw new Error(data.error || "Arizani o‘chirib bo‘lmadi.");
+              }
+              updateCounts(data.hisob);
+              loadArizalar();
+            } catch (err) {
+              showError(err.message || "O‘chirishda xatolik yuz berdi.");
+            }
+          });
+
+          actionTd.appendChild(delBtn);
+          tr.appendChild(actionTd);
+
+          arizalarBody.appendChild(tr);
+        });
+      }
+
+      async function loadArizalar() {
+        clearError();
+        const params = new URLSearchParams();
+        if (qidiruvInput.value.trim()) {
+          params.set("q", qidiruvInput.value.trim());
+        }
+        if (holatFilter.value) {
+          params.set("holat", holatFilter.value);
+        }
+
+        try {
+          const res = await fetch("/api/admin/arizalar?" + params.toString());
+          const data = await res.json().catch(function () { return {}; });
+          if (!res.ok || !data.ok) {
+            throw new Error(data.error || "Arizalarni yuklab bo‘lmadi.");
+          }
+          updateCounts(data.hisob);
+          renderRows(data.arizalar);
+        } catch (err) {
+          showError(err.message || "Server bilan bog‘lanib bo‘lmadi.");
+        }
+      }
+
+      qidiruvInput.addEventListener("input", function () {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(loadArizalar, 250);
+      });
+
+      holatFilter.addEventListener("change", function () {
+        syncActiveStatCard();
+        loadArizalar();
+      });
+
+      statCards.forEach(function (card) {
+        card.addEventListener("click", function () {
+          holatFilter.value = card.getAttribute("data-filter") || "";
+          syncActiveStatCard();
+          loadArizalar();
+        });
+      });
+
+      csvBtn.addEventListener("click", function () {
+        const params = new URLSearchParams();
+        if (qidiruvInput.value.trim()) {
+          params.set("q", qidiruvInput.value.trim());
+        }
+        if (holatFilter.value) {
+          params.set("holat", holatFilter.value);
+        }
+        window.location.href = "/api/admin/csv?" + params.toString();
+      });
+
+      loadArizalar();
+    })();
+  </script>
+</body>
+</html>

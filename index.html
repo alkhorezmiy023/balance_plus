@@ -171,6 +171,8 @@
       color: #FFFFFF;
       width: 42px;
       height: 42px;
+      font-size: 1.35rem;
+      line-height: 1;
       cursor: pointer;
       align-items: center;
       justify-content: center;
@@ -296,6 +298,10 @@
     /* Sections */
     section {
       padding: 84px 0;
+    }
+
+    section[id] {
+      scroll-margin-top: 72px;
     }
 
     .section-muted {
@@ -702,7 +708,7 @@
       }
     }
 
-    @media (max-width: 720px) {
+    @media (max-width: 700px) {
       .menu-toggle {
         display: inline-flex;
       }
@@ -754,19 +760,12 @@
         <span>Balans Plus</span>
       </a>
 
-      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Menyuni ochish" aria-expanded="false" aria-controls="mainNav">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-          <line x1="4" y1="7" x2="20" y2="7"></line>
-          <line x1="4" y1="12" x2="20" y2="12"></line>
-          <line x1="4" y1="17" x2="20" y2="17"></line>
-        </svg>
-      </button>
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Menyuni ochish" aria-expanded="false" aria-controls="mainNav">☰</button>
 
-      <nav class="nav" id="mainNav" aria-label="Asosiy navigatsiya">
+      <nav class="nav" id="mainNav" aria-label="Asosiy menyu">
         <a href="#xizmatlar" class="nav-link">Xizmatlar</a>
         <a href="#nega-biz" class="nav-link">Nega biz</a>
         <a href="#ariza" class="nav-link">Ariza qoldirish</a>
-        <a href="#ariza" class="btn btn-primary btn-sm">Bepul konsultatsiya</a>
       </nav>
     </div>
   </header>
@@ -1061,11 +1060,10 @@
           </p>
         </div>
 
-        <div class="footer-links">
+        <nav class="footer-links" aria-label="Pastki menyu">
           <a href="#xizmatlar">Xizmatlar</a>
-          <a href="#nega-biz">Nega biz</a>
-          <a href="#ariza">Bepul konsultatsiya</a>
-        </div>
+          <a href="#ariza">Ariza</a>
+        </nav>
       </div>
 
       <div class="footer-bottom">

@@ -2,5 +2,7 @@
 .env.txt
 .env.*
 !.env.example
+arizalar.db
+arizalar.db-*
 node_modules/
 .DS_Store

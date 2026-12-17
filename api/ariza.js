@@ -1,3 +1,5 @@
+import { saqlashAriza } from "../db.js";
+
 const MAX_LENGTH = {
   ism: 80,
   telefon: 25,
@@ -103,53 +105,57 @@ export default async function handler(req, res) {
     });
   }
 
-  const botToken = process.env.BOT_TOKEN;
-  const chatId = process.env.CHAT_ID;
-
-  if (!botToken || !chatId) {
-    return sendJson(res, 500, {
-      ok: false,
-      error: "Server sozlanmagan: .env faylida BOT_TOKEN va CHAT_ID bo‘lishi kerak.",
-    });
-  }
-
-  const text = [
-    "Yangi ariza",
-    "",
-    `Ism: ${ism}`,
-    `Telefon: ${telefon}`,
-    `Xizmat: ${xizmat || "Ko‘rsatilmagan"}`,
-    `Izoh: ${izoh || "Yo‘q"}`,
-  ].join("\n");
-
+  let arizaId;
   try {
-    const tgResponse = await fetch(
-      `https://api.telegram.org/bot${botToken}/sendMessage`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          chat_id: chatId,
-          text,
-        }),
-      }
-    );
-
-    if (!tgResponse.ok) {
-      return sendJson(res, 502, {
-        ok: false,
-        error: "Arizani Telegram’ga yuborishda xatolik yuz berdi.",
-      });
-    }
-
-    return sendJson(res, 200, {
-      ok: true,
-      message: "Arizangiz muvaffaqiyatli yuborildi. Tez orada bog‘lanamiz!",
+    arizaId = saqlashAriza({
+      ism,
+      telefon,
+      xizmat: xizmat || "Ko‘rsatilmagan",
+      izoh,
     });
   } catch {
-    return sendJson(res, 502, {
+    return sendJson(res, 500, {
       ok: false,
-      error: "Telegram bilan bog‘lanib bo‘lmadi. Keyinroq qayta urinib ko‘ring.",
+      error: "Arizani ma’lumotlar bazasiga saqlashda xatolik yuz berdi.",
     });
   }
+
+  const botToken = process.env.BOT_TOKEN;
+  const chatId = process.env.CHAT_ID;
+  let telegramYuborildi = false;
+
+  if (botToken && chatId) {
+    const text = [
+      `Yangi ariza #${arizaId}`,
+      "",
+      `Ism: ${ism}`,
+      `Telefon: ${telefon}`,
+      `Xizmat: ${xizmat || "Ko‘rsatilmagan"}`,
+      `Izoh: ${izoh || "Yo‘q"}`,
+    ].join("\n");
+
+    try {
+      const tgResponse = await fetch(
+        `https://api.telegram.org/bot${botToken}/sendMessage`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            chat_id: chatId,
+            text,
+          }),
+        }
+      );
+      telegramYuborildi = tgResponse.ok;
+    } catch {
+      telegramYuborildi = false;
+    }
+  }
+
+  return sendJson(res, 200, {
+    ok: true,
+    id: arizaId,
+    telegramYuborildi,
+    message: `Arizangiz (#${arizaId}) qabul qilindi. Tez orada bog‘lanamiz!`,
+  });
 }
